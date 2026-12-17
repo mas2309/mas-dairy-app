@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package com.mas.dairy.core.data.auth.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,7 +15,7 @@ data class LoginRequest(
     @SerialName("email") val email: String,
     @SerialName("contrasena") val password: String,
     @SerialName("dispositivo") val device: DeviceDto,
-    @SerialName("cliente") val client: String = "movil"
+    @EncodeDefault @SerialName("cliente") val client: String = "movil"
 ) {
     override fun toString(): String = "LoginRequest(email=$email, contrasena=***, dispositivo=$device)"
 }
@@ -20,7 +24,7 @@ data class LoginRequest(
 data class DeviceDto(
     @SerialName("identificador") val id: String,
     @SerialName("nombre") val name: String? = null,
-    @SerialName("plataforma") val platform: String = "android"
+    @EncodeDefault @SerialName("plataforma") val platform: String = "android"
 )
 
 @Serializable
