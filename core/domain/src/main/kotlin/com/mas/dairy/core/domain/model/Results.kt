@@ -7,10 +7,10 @@ sealed interface AuthGatewayResult {
     /** Usuario o contraseña incorrectos (el servidor no revela cuál). */
     data object InvalidCredentials : AuthGatewayResult
 
-    /** El refresh token no es válido, venció o ya fue usado. */
+    /** El refresh token no es válido, venció o ya fue usado (código sesion_invalida). */
     data object SessionRejected : AuthGatewayResult
 
-    /** El administrador revocó este celular: hay que borrar los datos locales. */
+    /** El administrador revocó este celular (código dispositivo_revocado): hay que borrar los datos locales. */
     data object DeviceRevoked : AuthGatewayResult
 
     /** Demasiados intentos; el servidor pide esperar. */

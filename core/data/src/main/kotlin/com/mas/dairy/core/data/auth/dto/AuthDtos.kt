@@ -3,29 +3,29 @@ package com.mas.dairy.core.data.auth.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Contrato de /api/v1/auth (ver docs/contrato-auth.md). Los nombres van en snake_case como en la API.
+// Contrato de /api/v1/auth definido por mas-dairy-service (docs/contrato-auth.md de ese repo).
+// El servidor rechaza campos desconocidos (422): no agregar campos sin que el backend los acepte.
 
 @Serializable
 data class LoginRequest(
-    @SerialName("username") val username: String,
-    @SerialName("password") val password: String,
-    @SerialName("device") val device: DeviceDto
+    @SerialName("email") val email: String,
+    @SerialName("contrasena") val password: String,
+    @SerialName("dispositivo") val device: DeviceDto,
+    @SerialName("cliente") val client: String = "movil"
 ) {
-    override fun toString(): String = "LoginRequest(username=$username, password=***, device=$device)"
+    override fun toString(): String = "LoginRequest(email=$email, contrasena=***, dispositivo=$device)"
 }
 
 @Serializable
 data class DeviceDto(
-    @SerialName("id") val id: String,
-    @SerialName("platform") val platform: String = "android",
-    @SerialName("model") val model: String,
-    @SerialName("os_version") val osVersion: String,
-    @SerialName("app_version") val appVersion: String
+    @SerialName("identificador") val id: String,
+    @SerialName("nombre") val name: String? = null,
+    @SerialName("plataforma") val platform: String = "android"
 )
 
 @Serializable
-data class RefreshRequest(@SerialName("refresh_token") val refreshToken: String, @SerialName("device_id") val deviceId: String) {
-    override fun toString(): String = "RefreshRequest(deviceId=$deviceId)"
+data class RefreshRequest(@SerialName("refresh_token") val refreshToken: String) {
+    override fun toString(): String = "RefreshRequest(***)"
 }
 
 @Serializable

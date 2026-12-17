@@ -9,7 +9,6 @@ import com.mas.dairy.core.data.auth.dto.TokenResponse
 import com.mas.dairy.core.domain.model.AuthGatewayResult
 import com.mas.dairy.core.domain.model.AuthTokens
 import com.mas.dairy.core.domain.model.Credentials
-import com.mas.dairy.core.domain.model.DeviceId
 import com.mas.dairy.core.domain.model.DeviceInfo
 import com.mas.dairy.core.domain.port.AuthGateway
 import java.io.IOException
@@ -22,13 +21,12 @@ import retrofit2.Response
 class RemoteAuthGateway(private val api: AuthApi, private val json: Json, private val clock: Clock) : AuthGateway {
     override suspend fun login(credentials: Credentials, device: DeviceInfo): AuthGatewayResult =
         call(onUnauthorized = AuthGatewayResult.InvalidCredentials) {
-            api.login(LoginRequest(credentials.username, credentials.password, device.toDto()))
+            api.login(LoginRequest(credentials.email, credentials.password, device.toDto()))
         }
 
-    override suspend fun refresh(refreshToken: String, deviceId: DeviceId): AuthGatewayResult =
-        call(onUnauthorized = AuthGatewayResult.SessionRejected) {
-            api.refresh(RefreshRequest(refreshToken, deviceId.value))
-        }
+    override suspend fun refresh(refreshToken: String): AuthGatewayResult = call(onUnauthorized = AuthGatewayResult.SessionRejected) {
+        api.refresh(RefreshRequest(refreshToken))
+    }
 
     override suspend fun logout(refreshToken: String) {
         try {
@@ -82,10 +80,10 @@ class RemoteAuthGateway(private val api: AuthApi, private val json: Json, privat
         )
     }
 
-    private fun DeviceInfo.toDto() = DeviceDto(id = id.value, model = model, osVersion = osVersion, appVersion = appVersion)
+    private fun DeviceInfo.toDto() = DeviceDto(id = id.value, name = name)
 
     companion object {
-        const val DEVICE_REVOKED_CODE = "device_revoked"
+        const val DEVICE_REVOKED_CODE = "dispositivo_revocado"
         private const val HTTP_UNAUTHORIZED = 401
         private const val HTTP_FORBIDDEN = 403
         private const val HTTP_TOO_MANY_REQUESTS = 429

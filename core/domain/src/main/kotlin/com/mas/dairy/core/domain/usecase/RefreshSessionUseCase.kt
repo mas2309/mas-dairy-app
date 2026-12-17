@@ -4,7 +4,6 @@ import com.mas.dairy.core.domain.model.AuthGatewayResult
 import com.mas.dairy.core.domain.model.AuthTokens
 import com.mas.dairy.core.domain.model.RefreshResult
 import com.mas.dairy.core.domain.port.AuthGateway
-import com.mas.dairy.core.domain.port.DeviceInfoProvider
 import com.mas.dairy.core.domain.port.TokenStore
 import java.time.Clock
 import java.time.Instant
@@ -22,7 +21,6 @@ import kotlinx.coroutines.sync.withLock
 class RefreshSessionUseCase(
     private val gateway: AuthGateway,
     private val tokenStore: TokenStore,
-    private val deviceInfoProvider: DeviceInfoProvider,
     private val wipeLocalData: WipeLocalDataUseCase,
     private val clock: Clock
 ) {
@@ -46,28 +44,25 @@ class RefreshSessionUseCase(
     private fun alreadyRefreshedByAnotherCall(current: AuthTokens, staleAccessToken: String?, now: Instant): Boolean =
         staleAccessToken != null && current.accessToken != staleAccessToken && current.isAccessValid(now)
 
-    private suspend fun renew(current: AuthTokens): RefreshResult {
-        val deviceId = deviceInfoProvider.current().id
-        return when (val result = gateway.refresh(current.refreshToken, deviceId)) {
-            is AuthGatewayResult.Success -> {
-                tokenStore.save(result.tokens)
-                RefreshResult.Refreshed(result.tokens)
-            }
-
-            AuthGatewayResult.DeviceRevoked -> {
-                wipeLocalData()
-                RefreshResult.DeviceRevoked
-            }
-
-            AuthGatewayResult.SessionRejected, AuthGatewayResult.InvalidCredentials -> {
-                tokenStore.clear()
-                RefreshResult.SignInRequired
-            }
-
-            AuthGatewayResult.NetworkUnavailable,
-            AuthGatewayResult.RateLimited,
-            AuthGatewayResult.UnexpectedError
-            -> RefreshResult.TemporarilyUnavailable
+    private suspend fun renew(current: AuthTokens): RefreshResult = when (val result = gateway.refresh(current.refreshToken)) {
+        is AuthGatewayResult.Success -> {
+            tokenStore.save(result.tokens)
+            RefreshResult.Refreshed(result.tokens)
         }
+
+        AuthGatewayResult.DeviceRevoked -> {
+            wipeLocalData()
+            RefreshResult.DeviceRevoked
+        }
+
+        AuthGatewayResult.SessionRejected, AuthGatewayResult.InvalidCredentials -> {
+            tokenStore.clear()
+            RefreshResult.SignInRequired
+        }
+
+        AuthGatewayResult.NetworkUnavailable,
+        AuthGatewayResult.RateLimited,
+        AuthGatewayResult.UnexpectedError
+        -> RefreshResult.TemporarilyUnavailable
     }
 }

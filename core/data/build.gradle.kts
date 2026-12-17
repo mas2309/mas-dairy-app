@@ -12,7 +12,9 @@ plugins {
 
 android {
     namespace = "com.mas.dairy.core.data"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 26

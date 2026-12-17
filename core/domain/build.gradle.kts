@@ -55,7 +55,7 @@ kover {
 // datos, el build falla aquí antes de llegar a revisión.
 val allowedDomainGroups = setOf("org.jetbrains.kotlin", "org.jetbrains.kotlinx", "org.jetbrains")
 
-val verifyDomainDependencies by tasks.registering {
+val verifyDomainDependencies = tasks.register("verifyDomainDependencies") {
     group = "verification"
     description = "Falla si core/domain depende de algo fuera de la lista blanca."
     val runtime = configurations.named("runtimeClasspath")

@@ -15,16 +15,11 @@ import kotlinx.coroutines.launch
 
 enum class LoginError { MISSING_FIELDS, INVALID_CREDENTIALS, RATE_LIMITED, NO_NETWORK, DEVICE_REVOKED, UNEXPECTED }
 
-data class LoginUiState(
-    val username: String = "",
-    val password: String = "",
-    val isLoading: Boolean = false,
-    val error: LoginError? = null
-) {
+data class LoginUiState(val email: String = "", val password: String = "", val isLoading: Boolean = false, val error: LoginError? = null) {
     val canSubmit: Boolean
-        get() = !isLoading && username.isNotBlank() && password.isNotEmpty()
+        get() = !isLoading && email.isNotBlank() && password.isNotEmpty()
 
-    override fun toString(): String = "LoginUiState(username=$username, isLoading=$isLoading, error=$error)"
+    override fun toString(): String = "LoginUiState(email=$email, isLoading=$isLoading, error=$error)"
 }
 
 @HiltViewModel
@@ -34,7 +29,7 @@ constructor(private val login: LoginUseCase) : ViewModel() {
     private val mutableState = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = mutableState.asStateFlow()
 
-    fun onUsernameChange(value: String) = mutableState.update { it.copy(username = value, error = null) }
+    fun onEmailChange(value: String) = mutableState.update { it.copy(email = value, error = null) }
 
     fun onPasswordChange(value: String) = mutableState.update { it.copy(password = value, error = null) }
 
@@ -43,7 +38,7 @@ constructor(private val login: LoginUseCase) : ViewModel() {
         if (current.isLoading) return
         mutableState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            val result = login(Credentials(current.username, current.password))
+            val result = login(Credentials(current.email, current.password))
             mutableState.update { it.afterLogin(result) }
         }
     }

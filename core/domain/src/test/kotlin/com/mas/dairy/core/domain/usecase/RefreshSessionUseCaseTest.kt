@@ -1,11 +1,9 @@
 package com.mas.dairy.core.domain.usecase
 
-import com.mas.dairy.core.domain.fake.DEVICE
 import com.mas.dairy.core.domain.fake.InMemoryTokenStore
 import com.mas.dairy.core.domain.fake.NOW
 import com.mas.dairy.core.domain.fake.RecordingWiper
 import com.mas.dairy.core.domain.fake.ScriptedAuthGateway
-import com.mas.dairy.core.domain.fake.fixedDevice
 import com.mas.dairy.core.domain.fake.tokens
 import com.mas.dairy.core.domain.model.AuthGatewayResult
 import com.mas.dairy.core.domain.model.RefreshResult
@@ -23,8 +21,7 @@ class RefreshSessionUseCaseTest {
     private val wiper = RecordingWiper()
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
 
-    private fun useCase(store: InMemoryTokenStore) =
-        RefreshSessionUseCase(gateway, store, fixedDevice, WipeLocalDataUseCase(store, wiper), clock)
+    private fun useCase(store: InMemoryTokenStore) = RefreshSessionUseCase(gateway, store, WipeLocalDataUseCase(store, wiper), clock)
 
     @Test
     fun `sin sesion pide iniciar sesion`() = runTest {
@@ -40,7 +37,7 @@ class RefreshSessionUseCaseTest {
 
         assertEquals(RefreshResult.Refreshed(rotated), useCase(store)("access-1"))
         assertEquals(rotated, store.read())
-        assertEquals("refresh-1" to DEVICE.id, gateway.refreshCalls.single())
+        assertEquals("refresh-1", gateway.refreshCalls.single())
     }
 
     @Test

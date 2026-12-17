@@ -14,16 +14,13 @@ import kotlinx.coroutines.withContext
  * Identificador aleatorio de la instalación (no IMEI ni ANDROID_ID). Se guarda en
  * noBackupFilesDir: si la app se reinstala o se ejecuta el borrado remoto, cambia.
  */
-class InstallationDeviceInfoProvider(private val context: Context, private val appVersion: String, private val io: CoroutineDispatcher) :
-    DeviceInfoProvider {
+class InstallationDeviceInfoProvider(private val context: Context, private val io: CoroutineDispatcher) : DeviceInfoProvider {
     @Volatile
     private var cached: DeviceId? = null
 
     override suspend fun current(): DeviceInfo = DeviceInfo(
         id = cached ?: withContext(io) { loadOrCreate() },
-        model = "${Build.MANUFACTURER} ${Build.MODEL}".take(MAX_MODEL_LENGTH),
-        osVersion = Build.VERSION.SDK_INT.toString(),
-        appVersion = appVersion
+        name = "${Build.MANUFACTURER} ${Build.MODEL}".take(MAX_NAME_LENGTH)
     )
 
     @Synchronized
@@ -43,6 +40,6 @@ class InstallationDeviceInfoProvider(private val context: Context, private val a
 
     private companion object {
         const val FILE_NAME = "installation_id"
-        const val MAX_MODEL_LENGTH = 64
+        const val MAX_NAME_LENGTH = 120
     }
 }

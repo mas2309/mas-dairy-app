@@ -23,7 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mas.dairy.core.ui.security.SecureScreen
 import com.mas.dairy.core.ui.theme.DairyTheme
@@ -35,7 +35,7 @@ fun LoginRoute(sessionExpired: Boolean, viewModel: LoginViewModel = hiltViewMode
         LoginScreen(
             state = state,
             sessionExpired = sessionExpired,
-            onUsernameChange = viewModel::onUsernameChange,
+            onEmailChange = viewModel::onEmailChange,
             onPasswordChange = viewModel::onPasswordChange,
             onSubmit = viewModel::submit
         )
@@ -46,7 +46,7 @@ fun LoginRoute(sessionExpired: Boolean, viewModel: LoginViewModel = hiltViewMode
 fun LoginScreen(
     state: LoginUiState,
     sessionExpired: Boolean,
-    onUsernameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
@@ -61,12 +61,12 @@ fun LoginScreen(
                 Text(stringResource(R.string.login_session_expired), color = MaterialTheme.colorScheme.error)
             }
             OutlinedTextField(
-                value = state.username,
-                onValueChange = onUsernameChange,
-                label = { Text(stringResource(R.string.login_username)) },
+                value = state.email,
+                onValueChange = onEmailChange,
+                label = { Text(stringResource(R.string.login_email)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Ascii,
+                    keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next,
                     autoCorrectEnabled = false
                 ),
@@ -104,9 +104,9 @@ private fun LoginError.messageRes(): Int = when (this) {
 private fun LoginScreenPreview() {
     DairyTheme {
         LoginScreen(
-            state = LoginUiState(username = "recolector1", error = LoginError.INVALID_CREDENTIALS),
+            state = LoginUiState(email = "recolector1@lecheria.co", error = LoginError.INVALID_CREDENTIALS),
             sessionExpired = false,
-            onUsernameChange = {},
+            onEmailChange = {},
             onPasswordChange = {},
             onSubmit = {}
         )

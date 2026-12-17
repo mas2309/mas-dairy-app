@@ -1,68 +1,28 @@
-# Contrato de autenticación que espera la app (borrador)
+# Contrato de autenticación que consume la app
 
-La app ya consume este contrato. Mientras el backend (MES-19 y MES-20) no esté listo, los builds
-debug usan `FakeAuthGateway`. Si el backend define algo distinto, se ajusta solo
-`core/data/.../auth` (DTOs y `RemoteAuthGateway`); el dominio no cambia.
+La fuente de verdad es `docs/contrato-auth.md` en **mas2309/mas-dairy-service** (handlers en
+`apps/api/src/http/handlers/auth.rs`). Este archivo resume lo que usa la app y dónde vive en el código.
 
-## POST /api/v1/auth/login
+| Endpoint | Cuerpo que envía la app | Código de la app |
+|---|---|---|
+| `POST /api/v1/auth/login` | `{email, contrasena, cliente: "movil", dispositivo: {identificador, nombre, plataforma: "android"}}` | `core/data/.../auth/dto/AuthDtos.kt` |
+| `POST /api/v1/auth/refresh` | `{refresh_token}` (el servidor deduce el dispositivo) | `RemoteAuthGateway` |
+| `POST /api/v1/auth/logout` | `{refresh_token}` → 204 | `RemoteAuthGateway` |
 
-```json
-{
-  "username": "recolector1",
-  "password": "********",
-  "device": {
-    "id": "0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11",
-    "platform": "android",
-    "model": "Samsung SM-A145",
-    "os_version": "34",
-    "app_version": "0.1.0"
-  }
-}
-```
+- `dispositivo.identificador`: UUID aleatorio por instalación (cumple 16 a 128 caracteres `[A-Za-z0-9_-]`).
+  Tras un borrado remoto se genera uno nuevo.
+- El servidor rechaza campos desconocidos (422): no agregar campos a los DTOs sin cambiar el backend.
+- Respuesta 200: `access_token`, `token_type`, `expires_in`, `refresh_token`, `refresh_expires_at`,
+  `refresh_expires_in`. La app calcula los vencimientos con `expires_in` y `refresh_expires_in`.
 
-`device.id` es un UUID aleatorio por instalación (no IMEI ni ANDROID_ID).
+## Errores (`application/problem+json`, campo `code`)
 
-## POST /api/v1/auth/refresh
+| HTTP | `code` | Qué hace la app |
+|---|---|---|
+| 401 | `credenciales_invalidas` | "Correo o contraseña incorrectos" |
+| 401 | `sesion_invalida` | Borra tokens y pide login cuando haya señal |
+| 401 | `dispositivo_revocado` | **Borrado remoto** y vuelve al login |
+| 401 | `no_autenticado` | Renueva con el refresh y reintenta una vez (`TokenRefreshAuthenticator`) |
+| 429 | `demasiadas_peticiones` | Pide esperar |
 
-```json
-{ "refresh_token": "...", "device_id": "0b8f8c2e-..." }
-```
-
-## Respuesta exitosa (login y refresh): 200
-
-```json
-{
-  "access_token": "<JWT EdDSA>",
-  "refresh_token": "<opaco, 256 bits>",
-  "token_type": "Bearer",
-  "expires_in": 600,
-  "refresh_expires_in": 2592000
-}
-```
-
-El refresh rota en cada uso; la app garantiza que nunca reutiliza uno (renovación serializada).
-
-## POST /api/v1/auth/logout
-
-```json
-{ "refresh_token": "..." }
-```
-
-Respuesta 204. La app lo llama en mejor esfuerzo.
-
-## Errores (application/problem+json)
-
-| Situación | HTTP | `code` | Qué hace la app |
-|---|---|---|---|
-| Usuario o contraseña incorrectos | 401 | `invalid_credentials` | Mensaje genérico |
-| Refresh inválido, vencido o reutilizado | 401 | `invalid_session` | Borra tokens y pide login |
-| Dispositivo revocado | 401 o 403 | `device_revoked` | **Borrado remoto** y vuelve al login |
-| Demasiados intentos | 429 | `rate_limited` | Pide esperar |
-
-Ejemplo:
-
-```json
-{ "type": "about:blank", "title": "Dispositivo revocado", "status": 403, "code": "device_revoked" }
-```
-
-Solo `code = device_revoked` dispara el borrado; un 403 sin ese código (por ejemplo, de un proxy) no borra nada.
+Solo `code = dispositivo_revocado` dispara el borrado; un 401/403 sin ese código no borra nada.

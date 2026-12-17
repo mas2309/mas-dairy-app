@@ -24,7 +24,7 @@ La regla de `core:domain` se verifica tres veces: no tiene el SDK de Android en 
 - `allowBackup=false` y reglas de extracción que excluyen todo.
 - Solo HTTPS, sin certificados de usuario, y pinning de clave pública en OkHttp con pin de respaldo.
   Un release sin dos pines no compila (`verifyReleasePins`).
-- Borrado remoto: si el servidor responde `device_revoked`, se borran tokens, base, clave, archivos,
+- Borrado remoto: si el servidor responde `dispositivo_revocado`, se borran tokens, base, clave, archivos,
   trabajos programados e identificador de instalación, y la app vuelve al login.
 - Renovación del access token serializada con un Mutex para no reutilizar nunca un refresh rotativo.
 - Contrato esperado del backend: [docs/contrato-auth.md](docs/contrato-auth.md).
@@ -37,7 +37,7 @@ La regla de `core:domain` se verifica tres veces: no tiene el SDK de Android en 
 ./gradlew lintDebug                          # Android Lint con warningsAsErrors
 ./gradlew :core:data:spotbugsDebug           # SpotBugs + FindSecBugs sobre core/data
 ./gradlew testDebugUnitTest                  # pruebas unitarias de los módulos Android
-./gradlew dependencyCheckAggregate           # OWASP Dependency-Check (falla con CVSS >= 7)
+./gradlew dependencyCheckAnalyze --no-parallel           # OWASP Dependency-Check (falla con CVSS >= 7)
 ./gradlew ktlintFormat                       # corrige el formato
 ```
 
@@ -52,8 +52,8 @@ Requisitos: JDK 21 y Android SDK con la plataforma 37.
 ./gradlew :app:installDebug
 ```
 
-El build debug usa un servidor de autenticación simulado: cualquier usuario con la contraseña
-`demo1234` entra, y el usuario `revocado` simula un celular revocado (prueba el borrado remoto).
+El build debug usa un servidor de autenticación simulado: cualquier correo con la contraseña
+`demo1234` entra, y el correo `revocado@demo.co` simula un celular revocado (prueba el borrado remoto).
 
 ## Release
 

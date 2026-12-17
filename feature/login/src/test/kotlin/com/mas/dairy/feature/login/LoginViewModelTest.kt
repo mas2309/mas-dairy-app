@@ -35,13 +35,15 @@ class LoginViewModelTest {
     private val gateway = object : AuthGateway {
         override suspend fun login(credentials: Credentials, device: DeviceInfo) = gatewayResult
 
-        override suspend fun refresh(refreshToken: String, deviceId: DeviceId) = gatewayResult
+        override suspend fun refresh(refreshToken: String) = gatewayResult
 
         override suspend fun logout(refreshToken: String) = Unit
     }
 
     private fun viewModel() = LoginViewModel(
-        LoginUseCase(gateway, store, { DeviceInfo(DeviceId("d"), "m", "36", "1") }, WipeLocalDataUseCase(store) {})
+        LoginUseCase(gateway, store, {
+            DeviceInfo(DeviceId("0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11"), "Pixel")
+        }, WipeLocalDataUseCase(store) {})
     )
 
     @BeforeEach
@@ -53,7 +55,7 @@ class LoginViewModelTest {
     @Test
     fun `credenciales invalidas muestran error y limpian la contrasena`() = runTest(dispatcher) {
         val vm = viewModel()
-        vm.onUsernameChange("recolector")
+        vm.onEmailChange("recolector@lecheria.co")
         vm.onPasswordChange("mala")
 
         vm.submit()
@@ -70,7 +72,7 @@ class LoginViewModelTest {
         val tokens = AuthTokens("a", "r", Instant.MAX, Instant.MAX)
         gatewayResult = AuthGatewayResult.Success(tokens)
         val vm = viewModel()
-        vm.onUsernameChange("recolector")
+        vm.onEmailChange("recolector@lecheria.co")
         vm.onPasswordChange("buena")
 
         vm.submit()

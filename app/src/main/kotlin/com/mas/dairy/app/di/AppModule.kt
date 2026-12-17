@@ -42,8 +42,8 @@ object AppModule {
 
     /** Singleton: el Mutex que evita reutilizar el refresh token debe ser uno solo en toda la app. */
     @Provides @Singleton
-    fun refreshSession(gateway: AuthGateway, tokenStore: TokenStore, device: DeviceInfoProvider, wipe: WipeLocalDataUseCase, clock: Clock) =
-        RefreshSessionUseCase(gateway, tokenStore, device, wipe, clock)
+    fun refreshSession(gateway: AuthGateway, tokenStore: TokenStore, wipe: WipeLocalDataUseCase, clock: Clock) =
+        RefreshSessionUseCase(gateway, tokenStore, wipe, clock)
 
     @Provides
     fun observeSession(tokenStore: TokenStore, clock: Clock) = ObserveSessionUseCase(tokenStore, clock)

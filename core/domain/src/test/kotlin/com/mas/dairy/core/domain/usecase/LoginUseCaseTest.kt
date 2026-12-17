@@ -29,11 +29,11 @@ class LoginUseCaseTest {
         val issued = tokens()
         gateway.loginResult = AuthGatewayResult.Success(issued)
 
-        val result = login(Credentials("  recolector1 ", "secreta"))
+        val result = login(Credentials("  recolector1@lecheria.co ", "secreta"))
 
         assertEquals(LoginResult.Success, result)
         assertEquals(issued, store.read())
-        assertEquals("recolector1", gateway.loginCalls.single().first.username)
+        assertEquals("recolector1@lecheria.co", gateway.loginCalls.single().first.email)
         assertEquals(DEVICE, gateway.loginCalls.single().second)
     }
 

@@ -3,7 +3,6 @@ package com.mas.dairy.core.domain.port
 import com.mas.dairy.core.domain.model.AuthGatewayResult
 import com.mas.dairy.core.domain.model.AuthTokens
 import com.mas.dairy.core.domain.model.Credentials
-import com.mas.dairy.core.domain.model.DeviceId
 import com.mas.dairy.core.domain.model.DeviceInfo
 import kotlinx.coroutines.flow.Flow
 
@@ -11,7 +10,8 @@ import kotlinx.coroutines.flow.Flow
 interface AuthGateway {
     suspend fun login(credentials: Credentials, device: DeviceInfo): AuthGatewayResult
 
-    suspend fun refresh(refreshToken: String, deviceId: DeviceId): AuthGatewayResult
+    /** El servidor deduce el dispositivo del refresh token. */
+    suspend fun refresh(refreshToken: String): AuthGatewayResult
 
     /** Revoca la sesión en el servidor. Es de mejor esfuerzo: si no hay señal, se ignora. */
     suspend fun logout(refreshToken: String)

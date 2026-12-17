@@ -68,7 +68,10 @@ class SessionUseCasesTest {
     }
 
     @Test
-    fun `el identificador del dispositivo no puede estar vacio`() {
+    fun `el identificador del dispositivo cumple el formato del servidor`() {
         assertThrows(IllegalArgumentException::class.java) { DeviceId(" ") }
+        assertThrows(IllegalArgumentException::class.java) { DeviceId("corto") }
+        assertThrows(IllegalArgumentException::class.java) { DeviceId("con espacios no validos 1234") }
+        assertEquals("0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11", DeviceId("0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11").value)
     }
 }

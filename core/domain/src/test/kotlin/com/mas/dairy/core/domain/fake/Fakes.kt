@@ -45,7 +45,7 @@ class ScriptedAuthGateway(
     var refreshResult: AuthGatewayResult = AuthGatewayResult.UnexpectedError
 ) : AuthGateway {
     val loginCalls = mutableListOf<Pair<Credentials, DeviceInfo>>()
-    val refreshCalls = mutableListOf<Pair<String, DeviceId>>()
+    val refreshCalls = mutableListOf<String>()
     val logoutCalls = mutableListOf<String>()
 
     override suspend fun login(credentials: Credentials, device: DeviceInfo): AuthGatewayResult {
@@ -53,8 +53,8 @@ class ScriptedAuthGateway(
         return loginResult
     }
 
-    override suspend fun refresh(refreshToken: String, deviceId: DeviceId): AuthGatewayResult {
-        refreshCalls += refreshToken to deviceId
+    override suspend fun refresh(refreshToken: String): AuthGatewayResult {
+        refreshCalls += refreshToken
         return refreshResult
     }
 
@@ -72,6 +72,6 @@ class RecordingWiper : LocalDataWiper {
     }
 }
 
-val DEVICE = DeviceInfo(DeviceId("0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11"), "Pixel", "36", "0.1.0")
+val DEVICE = DeviceInfo(DeviceId("0b8f8c2e-6f61-4a8e-9a43-1f0d7c6f2a11"), "Google Pixel")
 
 val fixedDevice = DeviceInfoProvider { DEVICE }

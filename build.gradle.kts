@@ -22,7 +22,7 @@ plugins {
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
-    alias(libs.plugins.dependency.check)
+    alias(libs.plugins.dependency.check) apply false
 }
 
 // ========== CONFIGURACIÓN GLOBAL PARA TODOS LOS MÓDULOS ==========
@@ -42,15 +42,13 @@ fun Lint.strict(project: Project) {
     // Avisos de "hay una versión más nueva": los maneja Dependabot, no deben romper el build.
     disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     error += setOf("HardcodedDebugMode", "SecureRandom", "TrustAllX509TrustManager", "BadHostnameVerifier", "SetJavaScriptEnabled")
-    sarifReport = true
-    xmlReport = true
-    htmlReport = true
     lintConfig = project.rootProject.file("config/lint/lint.xml")
 }
 
 subprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    apply(plugin = "org.owasp.dependencycheck")
 
     extensions.configure<DetektExtension> {
         buildUponDefaultConfig = true
@@ -95,6 +93,25 @@ subprojects {
         }
     }
 
+    // --- OWASP Dependency Check (mismo umbral que mas-erp-solutions), un reporte por módulo ---
+    extensions.configure<org.owasp.dependencycheck.gradle.extension.DependencyCheckExtension> {
+        failBuildOnCVSS = 7.0f
+        formats = listOf("HTML", "JSON", "SARIF")
+        outputDirectory.set(layout.buildDirectory.dir("reports/owasp"))
+        suppressionFile = rootProject.file("config/owasp-suppressions.xml").path
+        scanConfigurations = listOf("releaseRuntimeClasspath", "runtimeClasspath")
+        nvd {
+            apiKey = System.getenv("NVD_API_KEY")
+        }
+        analyzers {
+            assemblyEnabled = false
+            nodePackage { enabled = false }
+            nodeAudit { enabled = false }
+            retirejs { enabled = false }
+            ossIndex { enabled = false }
+        }
+    }
+
     extensions.configure<KtlintExtension> {
         version.set(ktlintVersion)
         android.set(true)
@@ -102,24 +119,5 @@ subprojects {
         filter {
             exclude { it.file.path.contains("/build/") }
         }
-    }
-}
-
-// --- OWASP Dependency Check (mismo umbral que mas-erp-solutions) ---
-dependencyCheck {
-    failBuildOnCVSS = 7.0f
-    formats = listOf("HTML", "JSON", "SARIF")
-    outputDirectory.set(layout.buildDirectory.dir("reports/owasp"))
-    suppressionFile = "config/owasp-suppressions.xml"
-    scanConfigurations = listOf("releaseRuntimeClasspath", "runtimeClasspath")
-    nvd {
-        apiKey = System.getenv("NVD_API_KEY")
-    }
-    analyzers {
-        assemblyEnabled = false
-        nodePackage { enabled = false }
-        nodeAudit { enabled = false }
-        retirejs { enabled = false }
-        ossIndex { enabled = false }
     }
 }

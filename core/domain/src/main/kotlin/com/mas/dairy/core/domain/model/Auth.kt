@@ -2,25 +2,35 @@ package com.mas.dairy.core.domain.model
 
 import java.time.Instant
 
-/** Identificador estable de la instalación (UUID aleatorio, no un identificador de hardware). */
+private const val DEVICE_ID_MIN = 16
+private const val DEVICE_ID_MAX = 128
+
+private fun isAllowedDeviceIdChar(c: Char): Boolean = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '-' || c == '_'
+
+private fun isValidDeviceId(value: String): Boolean = value.length in DEVICE_ID_MIN..DEVICE_ID_MAX && value.all(::isAllowedDeviceIdChar)
+
+/**
+ * Identificador estable de la instalación (UUID aleatorio, no un identificador de hardware).
+ * El servidor exige de 16 a 128 caracteres [A-Za-z0-9_-]. Tras un borrado remoto se genera uno nuevo.
+ */
 @JvmInline
 value class DeviceId(val value: String) {
     init {
-        require(value.isNotBlank()) { "El identificador del dispositivo no puede estar vacío" }
+        require(isValidDeviceId(value)) { "Identificador de dispositivo inválido" }
     }
 }
 
 /** Datos del celular que se envían al iniciar sesión para registrarlo en el servidor. */
-data class DeviceInfo(val id: DeviceId, val model: String, val osVersion: String, val appVersion: String)
+data class DeviceInfo(val id: DeviceId, val name: String)
 
-/** Usuario y contraseña tal como los escribe el recolector. Nunca se imprime la contraseña. */
-class Credentials(username: String, val password: String) {
-    val username: String = username.trim()
+/** Correo y contraseña tal como los escribe el recolector. Nunca se imprime la contraseña. */
+class Credentials(email: String, val password: String) {
+    val email: String = email.trim()
 
     val isComplete: Boolean
-        get() = username.isNotEmpty() && password.isNotEmpty()
+        get() = email.isNotEmpty() && password.isNotEmpty()
 
-    override fun toString(): String = "Credentials(username=$username, password=***)"
+    override fun toString(): String = "Credentials(email=$email, password=***)"
 }
 
 /**

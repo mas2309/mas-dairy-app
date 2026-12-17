@@ -13,7 +13,9 @@ val certPins = providers.gradleProperty("dairy.certPins").orElse("")
 
 android {
     namespace = "com.mas.dairy.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.mas.dairy"
@@ -73,7 +75,7 @@ android {
 }
 
 // Un release sin pines de certificado (actual + respaldo) no se puede construir.
-val verifyReleasePins by tasks.registering {
+val verifyReleasePins = tasks.register("verifyReleasePins") {
     group = "verification"
     description = "Falla si el release no tiene al menos dos pines de certificado."
     val pins = certPins
@@ -96,7 +98,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.viewmodel.compose)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)

@@ -3,7 +3,6 @@ package com.mas.dairy.core.data.auth
 import com.mas.dairy.core.domain.model.AuthGatewayResult
 import com.mas.dairy.core.domain.model.AuthTokens
 import com.mas.dairy.core.domain.model.Credentials
-import com.mas.dairy.core.domain.model.DeviceId
 import com.mas.dairy.core.domain.model.DeviceInfo
 import com.mas.dairy.core.domain.port.AuthGateway
 import java.security.SecureRandom
@@ -16,8 +15,8 @@ import kotlinx.coroutines.delay
  * Servidor simulado para desarrollar sin backend. Solo se usa en builds debug
  * (BuildConfig.USE_FAKE_AUTH); en release R8 lo elimina.
  *
- * - Contraseña [DEMO_PASSWORD] con cualquier usuario: login correcto.
- * - Usuario [REVOKED_USER]: simula un dispositivo revocado (prueba el borrado remoto).
+ * - Contraseña [DEMO_PASSWORD] con cualquier correo: login correcto.
+ * - Correo [REVOKED_USER]: simula un dispositivo revocado (prueba el borrado remoto).
  */
 class FakeAuthGateway(private val clock: Clock) : AuthGateway {
     private val random = SecureRandom()
@@ -28,13 +27,13 @@ class FakeAuthGateway(private val clock: Clock) : AuthGateway {
     override suspend fun login(credentials: Credentials, device: DeviceInfo): AuthGatewayResult {
         delay(SIMULATED_LATENCY_MS)
         return when {
-            credentials.username == REVOKED_USER -> AuthGatewayResult.DeviceRevoked.also { revoked = true }
+            credentials.email == REVOKED_USER -> AuthGatewayResult.DeviceRevoked.also { revoked = true }
             credentials.password == DEMO_PASSWORD -> AuthGatewayResult.Success(issue()).also { revoked = false }
             else -> AuthGatewayResult.InvalidCredentials
         }
     }
 
-    override suspend fun refresh(refreshToken: String, deviceId: DeviceId): AuthGatewayResult {
+    override suspend fun refresh(refreshToken: String): AuthGatewayResult {
         delay(SIMULATED_LATENCY_MS)
         return if (revoked) AuthGatewayResult.DeviceRevoked else AuthGatewayResult.Success(issue())
     }
@@ -59,7 +58,7 @@ class FakeAuthGateway(private val clock: Clock) : AuthGateway {
 
     companion object {
         const val DEMO_PASSWORD = "demo1234"
-        const val REVOKED_USER = "revocado"
+        const val REVOKED_USER = "revocado@demo.co"
         private const val SIMULATED_LATENCY_MS = 400L
         private const val TOKEN_BYTES = 32
         private val ACCESS_TTL: Duration = Duration.ofMinutes(10)

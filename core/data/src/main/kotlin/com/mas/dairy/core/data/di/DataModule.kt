@@ -87,8 +87,8 @@ object DataModule {
         DatabaseProvider(context, DatabaseKeyProvider(SecureFile(context, "db.key", cipher, purpose = "database-key")))
 
     @Provides @Singleton
-    fun installationDeviceInfo(@ApplicationContext context: Context, config: NetworkConfig, @IoDispatcher io: CoroutineDispatcher) =
-        InstallationDeviceInfoProvider(context, config.appVersion, io)
+    fun installationDeviceInfo(@ApplicationContext context: Context, @IoDispatcher io: CoroutineDispatcher) =
+        InstallationDeviceInfoProvider(context, io)
 
     @Provides
     fun deviceInfoProvider(impl: InstallationDeviceInfoProvider): DeviceInfoProvider = impl
