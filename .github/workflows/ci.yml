@@ -38,6 +38,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Resolver plugins y dependencias
+        run: .github/scripts/preparar-gradle.sh
       - name: ktlint y detekt
         run: ./gradlew ktlintCheck detekt --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -57,6 +59,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Resolver plugins y dependencias
+        run: .github/scripts/preparar-gradle.sh
       - name: Pruebas, arquitectura, SpotBugs y cobertura mínima del 80 %
         run: ./gradlew :core:domain:check :core:domain:koverXmlReport :core:domain:koverLog
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -76,6 +80,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Resolver plugins y dependencias
+        run: .github/scripts/preparar-gradle.sh
       - name: Android Lint (advertencias como errores)
         run: ./gradlew lintDebug --continue
       - name: Pruebas unitarias
@@ -122,6 +128,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Resolver plugins y dependencias
+        run: .github/scripts/preparar-gradle.sh
       - name: Caché de la base NVD
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
