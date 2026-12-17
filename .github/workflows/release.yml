@@ -1,0 +1,52 @@
+name: Release firmado
+
+# Se ejecuta al crear un tag v* (por ejemplo v0.1.0). La clave de firma vive solo en los secretos
+# del entorno "release" de GitHub, que debe tener revisores obligatorios.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - name: Recuperar la clave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DAIRY_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+      - name: Compilar y firmar
+        env:
+          DAIRY_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          DAIRY_KEYSTORE_PASSWORD: ${{ secrets.DAIRY_KEYSTORE_PASSWORD }}
+          DAIRY_KEY_ALIAS: ${{ secrets.DAIRY_KEY_ALIAS }}
+          DAIRY_KEY_PASSWORD: ${{ secrets.DAIRY_KEY_PASSWORD }}
+          API_BASE_URL: ${{ vars.DAIRY_API_BASE_URL }}
+          CERT_PINS: ${{ vars.DAIRY_CERT_PINS }}
+        run: >
+          ./gradlew :app:assembleRelease :app:bundleRelease
+          "-Pdairy.apiBaseUrl=$API_BASE_URL"
+          "-Pdairy.certPins=$CERT_PINS"
+      - name: Borrar la clave del runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          retention-days: 30

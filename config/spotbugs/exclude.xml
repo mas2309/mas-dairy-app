@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!--
+        Código generado por Hilt/Dagger, Room, Compose y kotlinx.serialization.
+        No lo escribimos nosotros y SpotBugs reporta patrones propios de la generación.
+    -->
+    <Match>
+        <Class name="~.*(Hilt_|_Factory|_Impl|_MembersInjector|_HiltModules|_GeneratedInjector|Dagger|_Provide|\$\$serializer|ComposableSingletons).*"/>
+    </Match>
+    <Match>
+        <Class name="~.*\.BuildConfig"/>
+    </Match>
+    <Match>
+        <Class name="~.*\.R(\$.*)?"/>
+    </Match>
+
+    <!--
+        Kotlin genera constructores y propiedades que SpotBugs interpreta como exposición de
+        representación interna (las listas de Kotlin son de solo lectura en la API).
+    -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+        Falsos positivos conocidos del código que Kotlin genera para funciones suspend y Flow
+        (máquinas de estado de corrutinas). La nulabilidad ya la verifica el compilador de Kotlin.
+    -->
+    <Match>
+        <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE,NP_NONNULL_PARAM_VIOLATION"/>
+    </Match>
+
+    <!-- Las clases de Kotlin pueden lanzar en el bloque init por validación de invariantes de dominio. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+        <Class name="~.*\.domain\..*"/>
+    </Match>
+</FindBugsFilter>
