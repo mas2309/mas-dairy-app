@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"  # Hilt 2.61 aún no lee metadatos de Kotlin 2.5
+kotlin = "2.5.0"  # Hilt 2.61 aún no lee metadatos de Kotlin 2.5
 ksp = "2.3.16"
 hilt = "2.61"
 androidx-hilt = "1.4.0"
@@ -27,7 +27,7 @@ ktlint = "1.8.0"
 spotbugsGradle = "6.5.15"
 spotbugs = "4.10.5"
 findsecbugs = "1.14.0"
-kover = "0.9.9"
+kover = "0.9.11"
 dependency-check = "13.1.0"
 
 [libraries]
