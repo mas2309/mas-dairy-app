@@ -8,4 +8,15 @@
             <cve>CVE-XXXX-XXXXX</cve>
         </suppress>
     -->
+    <suppress>
+        <notes><![CDATA[
+            Falso positivo por coincidencia de nombre: Dependency-Check asigna a las librerías Kotlin de
+            androidx.sqlite (versión 2.7.1 de AndroidX) el CPE del motor SQLite en C versión 2.7.1 (año 2002),
+            y por eso le atribuye todas las CVE del motor. androidx.sqlite solo son interfaces y envoltorios;
+            no incluye el motor. El motor que usa la app viene de SQLCipher (net.zetetic:sqlcipher-android),
+            que se sigue escaneando con su propio CPE. Solo se suprime el CPE sqlite:sqlite para androidx.sqlite.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/.*$</packageUrl>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
 </suppressions>
