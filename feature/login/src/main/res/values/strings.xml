@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_username">Usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_session_expired">Tu sesión venció. Inicia sesión de nuevo cuando tengas señal.</string>
+    <string name="login_error_missing">Escribe tu usuario y tu contraseña.</string>
+    <string name="login_error_invalid">Usuario o contraseña incorrectos.</string>
+    <string name="login_error_rate_limited">Demasiados intentos. Espera un minuto e inténtalo de nuevo.</string>
+    <string name="login_error_network">No hay conexión. Para iniciar sesión necesitas señal.</string>
+    <string name="login_error_revoked">Este celular fue desactivado por el administrador y se borraron sus datos. Comunícate con tu empresa.</string>
+    <string name="login_error_unexpected">No se pudo iniciar sesión. Inténtalo más tarde.</string>
+</resources>

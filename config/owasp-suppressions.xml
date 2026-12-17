@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+        Agregar supresiones de falsos positivos aquí, siempre con una nota que explique por qué.
+        Ejemplo:
+        <suppress>
+            <notes>Falso positivo - no aplica a nuestro uso</notes>
+            <cve>CVE-XXXX-XXXXX</cve>
+        </suppress>
+    -->
+</suppressions>

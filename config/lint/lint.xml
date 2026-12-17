@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- El código generado no se analiza. -->
+    <issue id="all">
+        <ignore path="**/build/generated/**" />
+    </issue>
+</lint>

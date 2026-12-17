@@ -1,0 +1,101 @@
+# Reglas de detekt para mas-dairy-app.
+# Parte de la configuración por defecto (buildUponDefaultConfig) y endurece los umbrales
+# siguiendo el checkstyle de mas-erp-solutions (métodos cortos, pocos parámetros, sin comodines).
+# Cualquier hallazgo rompe el build (maxIssues: 0).
+
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 15
+    ignoreSimpleWhenEntries: true
+  CognitiveComplexMethod:
+    active: true
+    threshold: 15
+  LongMethod:
+    active: true
+    threshold: 40
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    active: true
+    functionThreshold: 6
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable', 'Inject', 'Provides']
+  LargeClass:
+    active: true
+    threshold: 500
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInInterfaces: 20
+    thresholdInObjects: 20
+    ignorePrivate: true
+  NestedBlockDepth:
+    active: true
+    threshold: 4
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: true
+
+style:
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Composable', 'Preview']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*Test.kt']
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+  WildcardImport:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: 'FIXME:'
+        reason: 'Resolver antes de fusionar.'
+      - value: 'STOPSHIP:'
+        reason: 'Resolver antes de fusionar.'
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: ['Preview']
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.println'
+        reason: 'Usar un logger; nunca imprimir datos en consola.'
+      - value: 'kotlin.io.print'
+        reason: 'Usar un logger; nunca imprimir datos en consola.'
+      - value: 'android.util.Log.d'
+        reason: 'Los logs de depuración pueden filtrar datos personales o tokens.'
+      - value: 'android.util.Log.v'
+        reason: 'Los logs de depuración pueden filtrar datos personales o tokens.'
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'android.content.SharedPreferences'
+        reason: 'No guardar secretos en SharedPreferences; usar los almacenes cifrados de core/data.'
+      - value: 'java.util.Random'
+        reason: 'Usar java.security.SecureRandom para material criptográfico.'
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
